@@ -27,6 +27,8 @@ export function ensureRazorpayLoaded(): Promise<void> {
       newScript.onload = () => resolve();
       newScript.onerror = () => {
         razorpayLoadPromise = null;
+        // Remove the failed tag so a retry adds a fresh one instead of waiting on this one
+        newScript.remove();
         reject(new Error("Failed to load Razorpay SDK"));
       };
       document.body.appendChild(newScript);

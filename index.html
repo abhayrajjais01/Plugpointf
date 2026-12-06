@@ -5,11 +5,8 @@
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>PlugPoint</title>
-      <script
-      src="https://checkout.razorpay.com/v1/checkout.js"
-      async
-      onload="window.razorpayLoaded = true;"
-    ></script>
+      <!-- Razorpay checkout (~290 KB) is not loaded here: ensureRazorpayLoaded() in
+           src/lib/utils.ts adds it only when the user starts a payment. -->
     </head>
     
     <body>

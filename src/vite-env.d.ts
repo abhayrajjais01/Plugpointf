@@ -64,5 +64,4 @@ interface RazorpayInstance {
 
 interface Window {
   Razorpay: new (options: RazorpayOptions) => RazorpayInstance;
-  razorpayLoaded?: boolean;
 }
