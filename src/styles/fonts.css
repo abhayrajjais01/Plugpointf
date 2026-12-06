@@ -1,1 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* Inter is self-hosted from @fontsource-variable/inter instead of Google Fonts:
+   one variable font file covers weights 100-900, it's served from our own domain
+   (no extra connection to fonts.googleapis.com), and the browser only downloads
+   the character subsets a page actually uses (Latin is ~48 KB). */
+@import '@fontsource-variable/inter/wght.css';

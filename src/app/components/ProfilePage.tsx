@@ -141,7 +141,7 @@ export function ProfilePage() {
     .slice(0, 2);
 
   return (
-    <div className="bg-[#f5f5f5] min-h-full pb-8" style={{ fontFamily: "'Inter', sans-serif" }}>
+    <div className="bg-[#f5f5f5] min-h-full pb-8" style={{ fontFamily: "'Inter Variable', 'Inter', sans-serif" }}>
 
       {/* ═══════════════════════════════════════════
           LIGHT GREEN GRADIENT HEADER (Statiq style)
