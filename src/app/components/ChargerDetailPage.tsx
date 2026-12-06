@@ -115,6 +115,7 @@ export function ChargerDetailPage() {
           src={charger.image}
           alt={charger.title}
           className="w-full h-full object-cover"
+          loading="eager"
         />
         {/* Dark gradient at the top so the white back button is visible */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/30" />
@@ -279,7 +280,7 @@ export function ChargerDetailPage() {
               {displayedReviews.map((review) => (
                 <div key={review.id} className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-100">
                   <div className="flex items-center gap-2.5 mb-2.5">
-                    <img src={review.userAvatar} className="w-8 h-8 rounded-full border-2 border-white shadow-sm" />
+                    <img src={review.userAvatar} loading="lazy" decoding="async" className="w-8 h-8 rounded-full border-2 border-white shadow-sm" />
                     <div className="flex-1">
                       <p className="text-[0.8rem] font-bold text-slate-900">{review.userName}</p>
                       <div className="flex items-center gap-1.5 mt-0.5">

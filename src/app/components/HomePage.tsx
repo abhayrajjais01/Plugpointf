@@ -152,6 +152,9 @@ export function HomePage() {
             src="https://images.unsplash.com/photo-1765272088009-100c96a4cd4e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxlbGVjdHJpYyUyMHZlaGljbGUlMjBjaGFyZ2luZyUyMHN0YXRpb24lMjBtb2Rlcm58ZW58MXx8fHwxNzcxMzcwNTA2fDA&ixlib=rb-4.1.0&q=80&w=1080" 
             alt="EV Charger"
             className="w-full h-full object-cover opacity-60"
+            // The hero photo is the largest thing on screen: ask the browser to fetch it first.
+            // React 18 has no fetchPriority prop, so pass the lowercase HTML attribute.
+            {...{ fetchpriority: "high" }}
           />
           {/* Gradients to seamlessly blend the image into the UI */}
           <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-transparent to-slate-900" />

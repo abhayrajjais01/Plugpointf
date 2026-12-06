@@ -104,7 +104,7 @@ export function ManageChargersPage() {
               <div className="flex p-4 gap-4">
                 {/* Image */}
                 <div className="relative w-24 h-24 rounded-2xl overflow-hidden shrink-0 shadow-sm">
-                  <img src={charger.image} alt={charger.title} className="w-full h-full object-cover" />
+                  <img src={charger.image} alt={charger.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   {!charger.available && (
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center">
                       <span className="text-white text-[0.6rem] font-black uppercase tracking-wider">Busy</span>
