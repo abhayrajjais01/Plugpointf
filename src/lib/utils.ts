@@ -24,13 +24,23 @@ export function ensureRazorpayLoaded(): Promise<void> {
       const newScript = document.createElement("script");
       newScript.src = "https://checkout.razorpay.com/v1/checkout.js";
       newScript.async = true;
-      newScript.onload = () => resolve();
-      newScript.onerror = () => {
+      const fail = (message: string) => {
+        clearTimeout(timer);
         razorpayLoadPromise = null;
         // Remove the failed tag so a retry adds a fresh one instead of waiting on this one
         newScript.remove();
-        reject(new Error("Failed to load Razorpay SDK"));
+        reject(new Error(message));
       };
+      // Give up if Razorpay never answers, so the Pay button doesn't spin forever
+      const timer = setTimeout(
+        () => fail("The payment service is taking too long to load. Please try again."),
+        15_000
+      );
+      newScript.onload = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      newScript.onerror = () => fail("Failed to load Razorpay SDK");
       document.body.appendChild(newScript);
       return;
     }
