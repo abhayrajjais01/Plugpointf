@@ -373,28 +373,23 @@ export async function insertReview(
 
 // ─── PROFILES (USER INFO) ──────────────────────────────────────
 
+// Returns null ONLY when the user has no profile row yet.
+// If the request itself fails we throw, so a network problem is never mistaken for a new user.
 export async function fetchProfile(id: string) {
   const { data, error } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", id)
-    .single();
-  if (error) {
-    console.error("fetchProfile error:", error.message);
-    return null;
-  }
+    .maybeSingle();
+  if (error) throw new Error(`fetchProfile: ${error.message}`);
   return data;
 }
 
-// "Upsert" is a mix of Update + Insert.
-// If the user already exists, update their info. If they are new, create them!
-// FIX: joined_date is only set on INSERT, never overwritten on UPDATE.
-export async function upsertProfile(p: {
-  id: string; name: string; avatar: string; email: string; phone: string;
-}) {
-  // Step 1: Try inserting as a new user (with joined_date).
-  // If they already exist, this is a no-op thanks to ignoreDuplicates.
-  const { error: insertError } = await supabase.from("profiles").upsert(
+type ProfileInput = { id: string; name: string; avatar: string; email: string; phone: string };
+
+// Creates the row for a brand-new user. Never changes a row that already exists.
+export async function createProfile(p: ProfileInput) {
+  const { error } = await supabase.from("profiles").upsert(
     {
       id: p.id,
       name: p.name,
@@ -406,6 +401,17 @@ export async function upsertProfile(p: {
     // ignoreDuplicates: true means if the id already exists, skip (don't update)
     { onConflict: "id", ignoreDuplicates: true }
   );
+  if (error) console.error("createProfile:", error.message);
+}
+
+// "Upsert" is a mix of Update + Insert.
+// If the user already exists, update their info. If they are new, create them!
+// FIX: joined_date is only set on INSERT, never overwritten on UPDATE.
+// This overwrites saved values, so only call it when the user edits their profile.
+export async function upsertProfile(p: ProfileInput) {
+  // Step 1: Try inserting as a new user (with joined_date).
+  // If they already exist, this is a no-op thanks to ignoreDuplicates.
+  await createProfile(p);
 
   // Step 2: Always update the non-date fields for existing users
   const { error: updateError } = await supabase.from("profiles").update({
@@ -415,7 +421,6 @@ export async function upsertProfile(p: {
     phone: p.phone,
   }).eq("id", p.id);
 
-  if (insertError) console.error("upsertProfile insert:", insertError.message);
   if (updateError) console.error("upsertProfile update:", updateError.message);
 }
 

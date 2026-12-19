@@ -28,6 +28,7 @@ import {
   insertCharger,
   updateCharger as dbUpdateCharger,
   deleteCharger as dbDeleteCharger,
+  createProfile,
   upsertProfile,
   fetchProfile,
   fetchWalletBalance,
@@ -207,6 +208,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The id of the user whose saved profile we have successfully checked.
+  // Until it matches, "user" may hold stand-in values that must not be saved to the database.
+  const profileLoadedFor = React.useRef<string | null>(null);
+  // Adding 1 to this makes the user sync below run again.
+  const [profileRetry, setProfileRetry] = useState(0);
+
   // --- STEP 2: USER SYNC ---
   // Every time the Firebase login status changes (logged in or out), 
   // we update our local "User" object so the rest of the app knows who is browsing.
@@ -214,8 +221,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const syncUser = async () => {
       if (firebaseUser) {
         // Try to get existing profile from Supabase first
-        const dbProfile = await fetchProfile(firebaseUser.uid);
-        
+        let dbProfile: Awaited<ReturnType<typeof fetchProfile>> = null;
+        let isNewUser = false;
+        try {
+          dbProfile = await fetchProfile(firebaseUser.uid);
+          isNewUser = !dbProfile;
+          profileLoadedFor.current = firebaseUser.uid;
+        } catch (error) {
+          // The load failed, so we don't know what is saved. Show stand-in values, write nothing.
+          console.error("Could not load profile:", error);
+          profileLoadedFor.current = null;
+        }
+
         const appUser: User = {
           id: firebaseUser.uid,
           name: dbProfile?.name || firebaseUser.displayName || "User",
@@ -232,9 +249,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         
         setUser(appUser);
 
-        // Still call upsert to ensure sync (handles first-time setup or minor updates)
-        if (!dbProfile) {
-          await upsertProfile({
+        // First-time setup: only when we know for sure there is no row yet
+        if (isNewUser) {
+          await createProfile({
             id: firebaseUser.uid,
             name: appUser.name,
             avatar: appUser.avatar,
@@ -255,7 +272,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
 
     syncUser();
-  }, [firebaseUser]);
+  }, [firebaseUser, profileRetry]);
 
   const login = async (email: string, password: string) => {
     await firebaseLogin(email, password);
@@ -367,6 +384,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = async (updates: Partial<Pick<User, "name" | "phone" | "avatar">>) => {
     if (!firebaseUser || !user) return false;
+
+    // The saved profile never loaded, so the edit form was filled with stand-in values.
+    // Saving would replace the real ones: refuse, and load the profile again instead.
+    if (profileLoadedFor.current !== firebaseUser.uid) {
+      setProfileRetry((n) => n + 1);
+      return false;
+    }
 
     try {
       // Compute merged profile with fallbacks to ensure local state matches DB
