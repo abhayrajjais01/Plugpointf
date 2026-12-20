@@ -8,6 +8,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
+import { fetchWithTimeout } from "../../lib/fetchWithTimeout";
 import {
   Zap,
   Star,
@@ -151,11 +152,11 @@ export function MapPage() {
       if (suggestionTimeout.current) clearTimeout(suggestionTimeout.current);
       suggestionTimeout.current = setTimeout(async () => {
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val + ", India")}&limit=4`, {
+          const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val + ", India")}&limit=4`, {
             headers: {
               "User-Agent": "PlugPoint-EV-App/1.0.0 (contact@plugpoint.com)",
             },
-          });
+          }, 5_000);
           const data = await res.json();
           setDestSuggestions(data);
           setShowSuggestions(true);
@@ -232,7 +233,7 @@ export function MapPage() {
         }
       } else {
         exactLocationNameRef.current = null;
-        const oRes = await fetch(
+        const oRes = await fetchWithTimeout(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
             tripState.origin + ", India"
           )}&limit=1`,
@@ -248,7 +249,7 @@ export function MapPage() {
       }
 
       // Resolve Destination
-      const dRes = await fetch(
+      const dRes = await fetchWithTimeout(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
           tripState.destination + ", India"
         )}&limit=1`,
@@ -263,7 +264,7 @@ export function MapPage() {
       const destCoords = [parseFloat(dData[0].lon), parseFloat(dData[0].lat)];
 
       // Fetch Driving Route from OSRM
-      const routeRes = await fetch(
+      const routeRes = await fetchWithTimeout(
         `https://router.project-osrm.org/route/v1/driving/${originCoords[0]},${originCoords[1]};${destCoords[0]},${destCoords[1]}?overview=full&geometries=geojson`
       );
       const routeData = await routeRes.json();
@@ -307,11 +308,11 @@ export function MapPage() {
 
       const reverseGeocode = async (lat: number, lon: number): Promise<string> => {
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`, {
+          const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`, {
             headers: {
               "User-Agent": "PlugPoint-EV-App/1.0.0 (contact@plugpoint.com)",
             },
-          });
+          }, 5_000);
           const data = await res.json();
           const addr = data.address;
           if (!addr) return "My Location";
@@ -343,7 +344,7 @@ export function MapPage() {
       } catch (e) {
           // GPS Failed, try fetching rough IP-based location as fallback
           try {
-             const res = await fetch("https://ipapi.co/json/");
+             const res = await fetchWithTimeout("https://ipapi.co/json/", {}, 5_000);
              if (!res.ok) throw new Error("IP API failed");
              const data = await res.json();
              if (data.latitude && data.longitude) {

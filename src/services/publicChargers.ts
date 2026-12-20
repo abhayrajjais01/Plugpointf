@@ -1,4 +1,5 @@
 import type { Charger } from "../app/data/mock-data";
+import { fetchWithTimeout } from "../lib/fetchWithTimeout";
 
 interface OpenChargeMapPoi {
   ID: number | string;
@@ -60,7 +61,8 @@ function mapPublicCharger(poi: OpenChargeMapPoi, routeSpecific = false): Charger
 }
 
 async function fetchOpenChargeMap(url: string, routeSpecific = false): Promise<Charger[]> {
-  const response = await fetch(url);
+  // A route search can return up to 500 stations, so it gets longer
+  const response = await fetchWithTimeout(url, {}, routeSpecific ? 20_000 : 10_000);
   if (!response.ok) return [];
 
   const data = (await response.json()) as OpenChargeMapPoi[];

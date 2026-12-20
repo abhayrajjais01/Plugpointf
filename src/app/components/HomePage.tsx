@@ -43,6 +43,17 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 const connectorTypes = ["All", "J1772", "CCS", "Tesla Wall Connector"];
 const sortOptions = ["Nearest", "Price: Low", "Price: High", "Top Rated"];
 
+// Hero photo from Unsplash. auto=format serves AVIF or WebP to browsers that
+// support them (JPEG otherwise), and srcset lets the browser pick the width that
+// fits the screen. The photo sits under a dark overlay, so quality 60 is enough.
+// A 768 px AVIF is ~70 KB, versus 233 KB for the old 1080 px JPEG.
+const HERO_PHOTO_BASE =
+  "https://images.unsplash.com/photo-1765272088009-100c96a4cd4e?crop=entropy&cs=tinysrgb&fit=max&ixlib=rb-4.1.0&auto=format&q=60";
+const heroPhoto = (width: number) => `${HERO_PHOTO_BASE}&w=${width}`;
+const HERO_SRCSET = [480, 768, 1024].map((w) => `${heroPhoto(w)} ${w}w`).join(", ");
+// The app column is at most 512 px wide (max-w-lg), and the hero spans it
+const HERO_SIZES = "(max-width: 512px) 100vw, 512px";
+
 /**
  * --- THE HOME PAGE ---
  * This is the first screen users see. It's designed to help them
@@ -149,9 +160,14 @@ export function HomePage() {
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <img 
-            src="https://images.unsplash.com/photo-1765272088009-100c96a4cd4e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxlbGVjdHJpYyUyMHZlaGljbGUlMjBjaGFyZ2luZyUyMHN0YXRpb24lMjBtb2Rlcm58ZW58MXx8fHwxNzcxMzcwNTA2fDA&ixlib=rb-4.1.0&q=80&w=1080" 
+            src={heroPhoto(768)}
+            srcSet={HERO_SRCSET}
+            sizes={HERO_SIZES}
             alt="EV Charger"
             className="w-full h-full object-cover opacity-60"
+            // The hero photo is the largest thing on screen: ask the browser to fetch it first.
+            // React 18 has no fetchPriority prop, so pass the lowercase HTML attribute.
+            {...{ fetchpriority: "high" }}
           />
           {/* Gradients to seamlessly blend the image into the UI */}
           <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-transparent to-slate-900" />

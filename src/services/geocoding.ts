@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "../lib/fetchWithTimeout";
+
 export interface Coordinates {
   lat: number;
   lng: number;
@@ -20,7 +22,7 @@ export async function geocodeAddress(address: string, city: string): Promise<Coo
     countrycodes: "in",
   });
 
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+  const response = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
     headers: {
       "Accept-Language": "en",
       "User-Agent": "PlugPoint-EV-App/1.0.0 (contact@plugpoint.com)",

@@ -16,7 +16,7 @@ import {
   signInWithPopup,
   User as FirebaseUser,
 } from "firebase/auth";
-import { auth } from "../config/firebase";
+import { auth, popupResolver } from "../config/firebase";
 
 export function useFirebaseAuth() {
   // firebaseUser stores the "Raw" user data directly from Firebase
@@ -80,7 +80,8 @@ export function useFirebaseAuth() {
       setError(null);
       const provider = new GoogleAuthProvider();
       // This opens the familiar Google Login popup window
-      const userCredential = await signInWithPopup(auth, provider);
+      // The popup helper isn't loaded at startup (see config/firebase.ts), so pass it here
+      const userCredential = await signInWithPopup(auth, provider, popupResolver);
       return userCredential.user;
     } catch (err: any) {
       const errorMessage = getFirebaseErrorMessage(err.code);
@@ -134,6 +135,9 @@ function getFirebaseErrorMessage(errorCode: string): string {
       return "Invalid email or password.";
     case "auth/popup-closed-by-user":
       return "Sign-in popup was closed before completing.";
+    case "auth/popup-blocked":
+      // Can happen on the first Google click while the sign-in helper loads (see config/firebase.ts)
+      return "Your browser blocked the Google sign-in window. Please tap Google again.";
     default:
       return "An error occurred during authentication.";
   }

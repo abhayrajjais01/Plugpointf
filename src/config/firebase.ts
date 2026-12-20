@@ -1,5 +1,11 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import {
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  browserPopupRedirectResolver,
+} from "firebase/auth";
 
 /**
  * --- WHAT IS FIREBASE? ---
@@ -28,8 +34,20 @@ if (!isFirebaseConfigComplete) {
 // 1. Fire up the Firebase project
 const app = initializeApp(firebaseConfig);
 
-// 2. Turn on the "Authentication" service and export it so 
+// 2. Turn on the "Authentication" service and export it so
 // the rest of the app can use it (see useFirebaseAuth.ts).
-export const auth = getAuth(app);
+//
+// We use initializeAuth instead of getAuth so the Google popup helper
+// (an iframe plus Google's gapi script, ~128 KB) is NOT loaded on every page.
+// The persistence list is the same one getAuth uses, so existing logins are kept.
+export const auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+});
+
+// Pass this to signInWithPopup for the Google login. The helper then loads on the
+// first Google click. Firebase loads it before opening the popup, so a strict
+// browser (e.g. Safari) may block that first popup; the app then asks the user to
+// tap again, and the second popup opens at once because the helper is loaded.
+export const popupResolver = browserPopupRedirectResolver;
 
 export default app;

@@ -144,6 +144,8 @@ export function ChargerCard({ charger, variant = "grid" }: ChargerCardProps) {
                 <img
                   src={charger.ownerAvatar}
                   alt={charger.ownerName}
+                  loading="lazy"
+                  decoding="async"
                   className="w-7 h-7 rounded-full object-cover ring-2 ring-white shadow-sm"
                 />
                 <div className="flex flex-col text-left">

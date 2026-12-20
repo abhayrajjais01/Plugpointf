@@ -107,6 +107,8 @@ export function MessagesPage() {
                     <img
                       src={otherProfile?.avatar_url || "https://i.pravatar.cc/150"}
                       alt="..."
+                      loading="lazy"
+                      decoding="async"
                       className={`w-14 h-14 rounded-full object-cover shadow-inner ${unread > 0 ? 'ring-2 ring-primary ring-offset-2' : ''}`}
                     />
                     {unread > 0 && (
