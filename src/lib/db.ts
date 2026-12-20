@@ -408,20 +408,23 @@ export async function createProfile(p: ProfileInput) {
 // If the user already exists, update their info. If they are new, create them!
 // FIX: joined_date is only set on INSERT, never overwritten on UPDATE.
 // This overwrites saved values, so only call it when the user edits their profile.
+// Throws if the changes were not saved, so the app never reports a failed save as a success.
 export async function upsertProfile(p: ProfileInput) {
   // Step 1: Try inserting as a new user (with joined_date).
   // If they already exist, this is a no-op thanks to ignoreDuplicates.
   await createProfile(p);
 
   // Step 2: Always update the non-date fields for existing users
-  const { error: updateError } = await supabase.from("profiles").update({
+  // .select() returns the updated rows: an update that matches no row is not an error by itself
+  const { data, error } = await supabase.from("profiles").update({
     name: p.name,
     avatar_url: p.avatar,
     email: p.email,
     phone: p.phone,
-  }).eq("id", p.id);
+  }).eq("id", p.id).select("id");
 
-  if (updateError) console.error("upsertProfile update:", updateError.message);
+  if (error) throw new Error(`upsertProfile: ${error.message}`);
+  if (!data?.length) throw new Error("upsertProfile: no profile row was updated");
 }
 
 // ─── WALLET ───────────────────────────────────────────────────
